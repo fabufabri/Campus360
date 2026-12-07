@@ -1,0 +1,8 @@
+services:
+  campus360-dashboard:
+    build: .
+    image: campus360-dashboard:1.0
+    container_name: campus360-dashboard
+    ports:
+      - "8080:80"
+    restart: unless-stopped

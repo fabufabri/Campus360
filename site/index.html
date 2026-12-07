@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Campus360 · Dashboard de calidad</title>
+<meta name="claude:search" content="Dashboard interactivo de calidad de software del sistema académico ficticio Campus360. Permite filtrar por iteración y módulo, ver indicadores de producto, proceso y proyecto con semáforo, gráficos de tendencia, matriz de calidad y un ranking de riesgo con pesos ajustables. Similar a un tablero de control de QA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fa;--cd:#fff;--tx:#1b2433;--mu:#6b7280;--bd:#d5dae3;--nv:#1f3a5f;--g:#c6efce;--gt:#14532d;--y:#ffeb9c;--yt:#7a5200;--r:#ffc7ce;--rt:#8a1c1c;--n:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--cd:#1a2230;--tx:#e6e9ef;--mu:#9aa3b2;--bd:#2c3648;--nv:#9fb8dd;--g:#17391f;--gt:#9be3ac;--y:#46380d;--yt:#f3d57a;--r:#4a1b20;--rt:#ffb3ba;--n:#2c3340;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--cd:#1a2230;--tx:#e6e9ef;--mu:#9aa3b2;--bd:#2c3648;--nv:#9fb8dd;--g:#17391f;--gt:#9be3ac;--y:#46380d;--yt:#f3d57a;--r:#4a1b20;--rt:#ffb3ba;--n:#2c3340;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Arial,Helvetica,sans-serif;padding:16px}
+h1{font-size:22px;margin:0;color:var(--nv)}h2{font-size:15px;margin:0 0 8px;color:var(--nv)}
+.sub{color:var(--mu);font-size:12px;margin:2px 0 12px}
+.ban{background:#c0392b;color:#fff;border-radius:10px;padding:12px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+.ban b{font-size:18px}.ban span{font-size:12px;opacity:.92}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.bar label{font-weight:700;font-size:13px}select{margin-left:6px;padding:5px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px}
+.leg{margin-left:auto;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.g{display:grid;gap:10px}.k{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}.c{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.kt{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.3px}.kd{font-size:11px;color:var(--mu)}
+.kv{font-size:24px;font-weight:700;color:var(--nv);margin:2px 0}.kv small{font-size:12px;font-weight:400;color:var(--mu)}
+.b{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+.Verde,.Cumple{background:var(--g);color:var(--gt)}.Amarillo{background:var(--y);color:var(--yt)}.Rojo,.NoCumple{background:var(--r);color:var(--rt)}.Info,.NoEv{background:var(--n);color:var(--tx)}
+.sec{margin:16px 0 8px;font-size:13px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+canvas{max-height:260px}.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th{background:var(--nv);color:var(--bg);padding:6px 8px;text-align:center}td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:center}td:first-child{font-weight:700}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.sl label{font-size:12px;display:block}.sl input{width:100%}
+.rb{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.rb i{display:block;height:14px;border-radius:3px;background:#c0392b}
+.dg li{margin:4px 0}footer{color:var(--mu);font-size:11px;margin-top:14px}
+</style></head><body>
+<h1>Campus360 · Dashboard de calidad</h1>
+<div class="sub">Producto, proceso y proyecto · datos sintéticos del taller; los umbrales son de la política interna del caso, no estándares universales.</div>
+<div class="ban"><b id="dec"></b><span id="decs"></span></div>
+<div class="bar"><label>Iteración<select id="it"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label>
+<label>Módulo (producto)<select id="md"><option>AUT</option><option selected>MAT</option><option>CAL</option><option>ASI</option><option>REP</option></select></label>
+<div class="leg"><span class="b Verde">Verde</span><span class="b Amarillo">Amarillo</span><span class="b Rojo">Rojo</span><span class="b NoEv">Informativo / No evaluable</span></div></div>
+<div class="sec">Resumen ejecutivo</div><div class="g k" id="kp"></div>
+<div class="sec">Producto</div><div class="g c"><div class="cd"><h2 id="t1"></h2><canvas id="c1"></canvas></div><div class="cd"><h2 id="t2"></h2><canvas id="c2"></canvas></div><div class="cd" style="grid-column:1/-1"><h2>Evolución de la cobertura de líneas por módulo (%)</h2><canvas id="c3"></canvas></div></div>
+<div class="sec">Proceso (global)</div><div class="g c"><div class="cd"><h2>Tiempo medio de resolución (días)</h2><canvas id="c4"></canvas></div><div class="cd"><h2>Tasa de reapertura y cobertura de revisión de PR (%)</h2><canvas id="c5"></canvas></div></div>
+<div class="sec">Proyecto (global)</div><div class="g c"><div class="cd"><h2>Avance real frente al planificado (% del alcance)</h2><canvas id="c6"></canvas></div><div class="cd"><h2>Costo real frente al planificado (USD acumulados)</h2><canvas id="c7"></canvas></div></div>
+<div class="sec">Matriz de calidad</div><div class="cd w"><table id="mx"></table><div class="sub" style="margin:8px 0 0">Las pruebas funcionales esenciales son «No evaluable» por falta de evidencia. «Cumple» en una fila no demuestra independencia técnica entre módulos.</div></div>
+<div class="sec">Ranking de riesgo (pesos ajustables)</div><div class="cd"><div class="sl" id="sl"></div><div id="rk"></div><div class="sub" id="rn"></div></div>
+<div class="sec">Diagnóstico y recomendación</div><div class="cd"><ul class="dg" id="dg"></ul></div>
+<footer>Todos los indicadores se calculan en el navegador a partir de los datos originales incrustados; los estados usan valores sin redondear.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const M=['AUT','MAT','CAL','ASI','REP'],KR={AUT:'Alta',MAT:'Alta',CAL:'Alta',ASI:'Media',REP:'Media'},CL={AUT:'#2f6db5',MAT:'#c0392b',CAL:'#e6a117',ASI:'#2e8b57',REP:'#7b5ea7'};
+const R=[[1,'AUT',1200,1000,650,6,1,14],[1,'MAT',2600,2200,1210,15,2,19],[1,'CAL',1800,1500,900,9,1,17],[1,'ASI',1000,800,480,5,0,11],[1,'REP',3200,2800,1400,12,0,16],[2,'AUT',1350,1100,825,5,1,15],[2,'MAT',3000,2500,1625,17,2,22],[2,'CAL',2000,1700,1190,10,1,19],[2,'ASI',1150,950,665,4,0,12],[2,'REP',3700,3200,1920,15,0,18],[3,'AUT',1450,1200,960,4,0,16],[3,'MAT',3500,3000,2100,19,3,26],[3,'CAL',2250,1900,1425,13,2,24],[3,'ASI',1300,1100,880,4,0,12],[3,'REP',4300,3700,2775,16,0,21],[4,'AUT',1500,1250,1075,3,0,16],[4,'MAT',4000,3400,2550,20,3,30],[4,'CAL',2500,2100,1638,16,2,27],[4,'ASI',1500,1250,1125,3,0,13],[4,'REP',5000,4200,3780,18,0,23]];
+const PR=[[28,18,36,3,12,16,16,20,17,5],[20,19,67,3,15,20,18,22,18,5],[20,20,104,5,17,25,19,25,21,5],[19,21,128,6,18,30,20,28,16,5]];
+const PJ=[[20,17,160,175,2400,2500],[40,35,320,338,4800,5100],[60,56,480,535,7200,7900],[80,72,640,740,9600,11000]];
+const BASE=100,PRES=12000,INV0=34,FN='No evaluable';
+const le=(v,a,b)=>v<=a?'Verde':v<=b?'Amarillo':'Rojo',ge=(v,a,b)=>v>=a?'Verde':v>=b?'Amarillo':'Rojo';
+const f=(x,d=2)=>x.toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d});
+const q=(i,m)=>{const r=R.find(x=>x[0]==i&&x[1]==m);return{loc:r[2],ev:r[3],cu:r[4],ab:r[5],cr:r[6],cc:r[7],d:r[5]/(r[2]/1000),cov:r[4]/r[3]*100,min:KR[m]=='Alta'?80:75}};
+const gl=i=>{const a=M.map(m=>q(i,m)),s=k=>a.reduce((t,x)=>t+x[k],0);return{loc:s('loc'),ab:s('ab'),cr:s('cr'),cov:s('cu')/s('ev')*100,d:s('ab')/(s('loc')/1000)}};
+const pc=i=>{const p=PR[i-1];return{t:p[2]/p[1],re:p[3]/p[1]*100,pr:p[4]/p[5]*100,pl:p[6]/p[7]*100}};
+const pj=i=>{const p=PJ[i-1];return{ap:p[0]/BASE*100,ar:p[1]/BASE*100,br:(p[1]-p[0])/BASE*100,dc:(p[5]-p[4])/p[4]*100,pb:p[5]/PRES*100,pe:BASE-p[1]}};
+const bd=s=>`<span class="b ${({'No cumple':'NoCumple','No evaluable':'NoEv','Informativo':'Info'})[s]||s}">${s}</span>`;
+const $=id=>document.getElementById(id);
+function kpis(i,m){const g=gl(i),p=pc(i),j=pj(i),x=q(i,m);
+return[['Producto','Defectos críticos abiertos (total)',g.cr,'','0 por módulo incluido',g.cr?'No cumple':'Cumple',0],
+['Producto','Cobertura global ponderada',f(g.cov),'%','Informativo: validar por módulo','Informativo'],
+['Producto','Densidad global ponderada',f(g.d),'def/KLOC','≤3 · ≤5 · >5',le(g.d,3,5)],
+['Producto','Defectos abiertos (total)',g.ab,'','Informativo','Informativo',0],
+['Producto','Densidad '+m,f(x.d),'def/KLOC','≤3 · ≤5 · >5',le(x.d,3,5)],
+['Producto','Cobertura '+m,f(x.cov),'%','Mínimo '+x.min+' %',x.cov>=x.min?'Cumple':'No cumple'],
+['Proceso','Tiempo medio de resolución',f(p.t),'días','≤3 · ≤5 · >5',le(p.t,3,5)],
+['Proceso','Tasa de reapertura',f(p.re),'%','≤10 · ≤20 · >20',le(p.re,10,20)],
+['Proceso','Cobertura de revisión de PR',f(p.pr),'%','≥90 · ≥75 · <75',ge(p.pr,90,75)],
+['Proceso','Cumplimiento del plan de calidad',f(p.pl),'%','≥90 · ≥75 · <75',ge(p.pl,90,75)],
+['Proyecto','Brecha de avance (real '+f(j.ar,0)+' % vs plan '+f(j.ap,0)+' %)',f(j.br,0),'p.p.','≥0 · ≥−5 · <−5',ge(j.br,0,-5)],
+['Proyecto','Desviación relativa de costo',f(j.dc),'%','≤0 · ≤10 · >10',le(j.dc,0,10)],
+['Proyecto','Presupuesto consumido',f(j.pb),'% de USD 12.000','Informativo','Informativo']]}
+function renderK(i,m){$('kp').innerHTML=kpis(i,m).map(k=>`<div class="cd"><div class="kt">${k[0]}</div><div class="kd">${k[1]} · iter. ${i}</div><div class="kv">${k[2]} <small>${k[3]}</small></div>${bd(k[5])} <span class="kd">${k[4]}</span></div>`).join('')}
+const sc=(i,m,w)=>{const x=q(i,m),s=[[0,2,3,4][Math.min(x.cr,3)],x.cov>=x.min?0:4,KR[m]=='Alta'?4:2,x.d<=3?0:x.d<=5?2:4,x.cc<=15?0:x.cc<=20?1:x.cc<=25?2:x.cc<30?3:4];return{s,t:s.reduce((a,v,k)=>a+v*w[k],0)/w.reduce((a,b)=>a+b,0)}};
+const WN=['Críticos','Cobertura vs mínimo','Criticidad','Densidad','CC máx.'],W0=[30,20,15,20,15];
+function renderMx(i){let h='<tr>'+['Módulo','Criticidad','Abiertos','Densidad','Cobertura %','Mín. %','Críticos','% críticos','CC máx.','Cobertura','Cero críticos','Pruebas funcionales','Posición riesgo'].map(t=>'<th>'+t+'</th>').join('')+'</tr>';
+const w=[...document.querySelectorAll('#sl input')].map(e=>+e.value),rk=M.map(m=>[m,sc(i,m,w).t]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
+M.forEach(m=>{const x=q(i,m);h+=`<tr><td>${m}</td><td>${KR[m]}</td><td>${x.ab}</td><td>${f(x.d)} ${bd(le(x.d,3,5))}</td><td>${f(x.cov)}</td><td>${x.min}</td><td>${x.cr}</td><td>${x.ab?f(x.cr/x.ab*100):'No aplica'}</td><td>${x.cc} ${bd(le(x.cc,15,25))}</td><td>${bd(x.cov>=x.min?'Cumple':'No cumple')}</td><td>${bd(x.cr?'No cumple':'Cumple')}</td><td>${bd(FN)}</td><td>${rk.indexOf(m)+1}</td></tr>`});$('mx').innerHTML=h}
+function renderRk(i){const w=[...document.querySelectorAll('#sl input')].map(e=>+e.value);if(!w.some(v=>v>0))return;
+const r=M.map(m=>[m,sc(i,m,w).t]).sort((a,b)=>b[1]-a[1]);$('rk').innerHTML=r.map((a,n)=>`<div class="rb"><b style="width:18px">${n+1}</b><b style="width:36px">${a[0]}</b><i style="width:${a[1]/4*60}%;background:${CL[a[0]]}"></i>${f(a[1])}</div>`).join('');
+$('rn').textContent='Escala 0–4 por criterio (0 = sin riesgo). Con los pesos base MAT y CAL están casi empatados: si el peso de la densidad sube, CAL pasa a primero. El ranking prioriza intervenciones y nunca sustituye las condiciones obligatorias.'}
+function renderD(i){const g=gl(i),x=M.filter(m=>q(i,m).cr>0),y=M.filter(m=>q(i,m).cov<q(i,m).min),p=pc(i),j=pj(i);
+const bad=x.length||y.length;
+$('dec').textContent=bad?'NO AUTORIZAR TODAVÍA':'Evaluar con evidencia funcional completa';
+$('decs').textContent=`Iteración ${i}: módulos con críticos: ${x.join(', ')||'ninguno'} · bajo cobertura mínima: ${y.join(', ')||'ninguno'} · pruebas funcionales: sin evidencia (No evaluable)`;
+$('dg').innerHTML=[`<b>Condiciones obligatorias:</b> cero críticos → ${x.length?'No cumple ('+x.join(', ')+')':'Cumple'}; cobertura mínima → ${y.length?'No cumple ('+y.join(', ')+')':'Cumple'}; pruebas funcionales esenciales → No evaluable. Con ${g.cr} críticos abiertos y sin evidencia funcional no hay base para autorizar.`,
+`<b>La cobertura global (${f(g.cov)} %) no basta:</b> sube cada iteración, pero el inventario pasó de ${gl(1).ab} a ${gl(4).ab} defectos abiertos en 4 iteraciones y MAT/CAL siguen bajo el mínimo.`,
+`<b>Proceso:</b> tiempo medio ${f(p.t)} días (${f(pc(1).t)} en la iter. 1), reapertura ${f(p.re)} %, revisión de PR ${f(p.pr)} %. Asociación observada con el aumento de complejidad en MAT y CAL; no es causalidad demostrada.`,
+`<b>Proyecto:</b> avance ${f(j.ar,0)} % frente a ${f(j.ap,0)} % planificado, desviación de costo ${f(j.dc)} %, presupuesto consumido ${f(j.pb)} % y ${j.pe} puntos pendientes.`,
+`<b>Acción propuesta (24 unidades, hipotética):</b> A+B+C cierra los 5 críticos y lleva MAT a 80,88 %; CAL quedaría en 78 % (faltan 42 líneas) y las pruebas funcionales seguirían pendientes. Ninguna proyección sustituye una medición real.`].map(t=>'<li>'+t+'</li>').join('')}
+Chart.defaults.font.family='Arial';Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue('--mu').trim()||'#6b7280';Chart.defaults.borderColor='rgba(128,128,128,.25)';Chart.defaults.maintainAspectRatio=false;
+const mk=(id,type,labels,ds,o={})=>new Chart($(id),{type,data:{labels,datasets:ds},options:{responsive:true,plugins:{legend:{display:ds.length>1,position:'bottom'}},scales:{y:{beginAtZero:o.z!==false,min:o.min,title:{display:!!o.yt,text:o.yt}},x:{title:{display:true,text:o.xt||'Iteración'}}}}});
+const its=['1','2','3','4'],ch={};
+const ln=(l,d,c,x={})=>({label:l,data:d,borderColor:c,backgroundColor:c,tension:.15,...x});
+function init(){const P=its.map(i=>pc(+i)),J=its.map(i=>pj(+i));
+ch.c1=mk('c1','bar',M,[{label:'Defectos abiertos',data:[],backgroundColor:M.map(m=>CL[m])}],{xt:'Módulo',yt:'Defectos'});
+ch.c2=mk('c2','bar',M,[{label:'Densidad',data:[],backgroundColor:M.map(m=>CL[m])}],{xt:'Módulo',yt:'Defectos/KLOC'});
+ch.c3=mk('c3','line',its,M.map(m=>ln(m,its.map(i=>q(+i,m).cov),CL[m])).concat([ln('Global ponderada',its.map(i=>gl(+i).cov),'#888',{borderDash:[4,4]}),ln('Mín. 80 % (alta)',its.map(()=>80),'#c0392b',{borderDash:[2,4],pointRadius:0,borderWidth:1})]),{min:40,yt:'Cobertura (%)',z:false});
+ch.c4=mk('c4','line',its,[ln('Tiempo medio (días)',P.map(p=>p.t),'#c0392b'),ln('Umbral rojo (5)',its.map(()=>5),'#888',{borderDash:[4,4],pointRadius:0})],{yt:'Días'});
+ch.c5=mk('c5','line',its,[ln('Reapertura (%)',P.map(p=>p.re),'#c0392b'),ln('Cobertura revisión PR (%)',P.map(p=>p.pr),'#1f3a5f'),ln('Cumplimiento plan calidad (%)',P.map(p=>p.pl),'#e6a117')],{yt:'%'});
+ch.c6=mk('c6','line',its,[ln('Avance planificado (%)',J.map(p=>p.ap),'#888',{borderDash:[4,4]}),ln('Avance real (%)',J.map(p=>p.ar),'#1f3a5f')],{yt:'% del alcance'});
+ch.c7=mk('c7','bar',its,[{label:'Costo planificado',data:PJ.map(p=>p[4]),backgroundColor:'#9aa3b2'},{label:'Costo real',data:PJ.map(p=>p[5]),backgroundColor:'#c0392b'}],{yt:'USD'});
+$('sl').innerHTML=WN.map((n,k)=>`<div><label>${n}: <b id="v${k}">${W0[k]}</b></label><input type="range" min="0" max="50" value="${W0[k]}" aria-label="Peso ${n}"></div>`).join('');
+document.querySelectorAll('#sl input').forEach((e,k)=>e.oninput=()=>{$('v'+k).textContent=e.value;upd()});upd()}
+function upd(){const i=+$('it').value,m=$('md').value,a=M.map(n=>q(i,n));
+ch.c1.data.datasets[0].data=a.map(x=>x.ab);ch.c2.data.datasets[0].data=a.map(x=>x.d);
+$('t1').textContent=`Defectos abiertos por módulo · iter. ${i}`;$('t2').textContent=`Densidad de defectos (def/KLOC) por módulo · iter. ${i}`;
+ch.c3.data.datasets.forEach((d,k)=>{if(k<5){const s=M[k]==m;d.borderWidth=s?4:1.5;d.pointRadius=s?4:2}});
+Object.values(ch).forEach(c=>c.update());renderK(i,m);renderMx(i);renderRk(i);renderD(i)}
+$('it').onchange=upd;$('md').onchange=upd;
+if(window.Chart)init();else $('dec').textContent='No se pudieron cargar los gráficos (sin conexión a la biblioteca)';
+</script></body></html>
